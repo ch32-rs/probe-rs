@@ -21,6 +21,7 @@ chip_detection:
     0x610600: CH32V006E8R6
     0x620600: CH32V006F8U6
     0x630600: CH32V006F8P6
+    0x640600: CH32V006F4U6
     0x710600: CH32V007E8R6
     0x720600: CH32V007K8U6
 variants:
@@ -1221,6 +1222,69 @@ variants:
   - ch32-v00x-usr-legacy
   - ch32-v00x-sys
   - ch32-v00x-opt
+- name: CH32V006F4U6
+  cores:
+  - name: main
+    type: riscv
+    core_access_options: !Riscv
+      hart_id: 0
+  memory_map:
+  - !Nvm
+    name: USR_LEGACY
+    range:
+      start: 0x0
+      end: 0x4000
+    cores:
+    - main
+    is_alias: true
+  - !Nvm
+    name: USR
+    range:
+      start: 0x8000000
+      end: 0x8004000
+    cores:
+    - main
+  - !Nvm
+    name: SYS
+    range:
+      start: 0x1fff0000
+      end: 0x1fff0d00
+    cores:
+    - main
+    is_alias: true
+  - !Nvm
+    name: VND
+    range:
+      start: 0x1ffff700
+      end: 0x1ffff800
+    cores:
+    - main
+    is_alias: true
+    access:
+      write: false
+      execute: false
+  - !Nvm
+    name: OPT
+    range:
+      start: 0x1ffff800
+      end: 0x1ffff900
+    cores:
+    - main
+    is_alias: true
+    access:
+      execute: false
+  - !Ram
+    name: RAM
+    range:
+      start: 0x20000000
+      end: 0x20001000
+    cores:
+    - main
+  flash_algorithms:
+  - ch32-v00x-usr
+  - ch32-v00x-usr-legacy
+  - ch32-v00x-sys
+  - ch32-v00x-opt
 - name: CH32V007E8R6
   cores:
   - name: main
@@ -1351,10 +1415,10 @@ flash_algorithms:
 - name: ch32-v00x-opt
   description: ch32-v00x-opt
   default: true
-  instructions: BUWCgDcFACADRQUXBc23JQJAyEUFiXX9EwUAAsjFiEkTZQUCiMmISRNlBQSIychFBYl1/RMGAALQxZBJE3b2/ZDJgoAFRYKAtwYAIIPFBhc3JQJAicWhZZOFBQgMyYVFfRYRRyOIthZjduYCNwZnRbeW780TBjYSk4a2mlDBVMFQ0VTREMU3BgAgFMUjCLYWAUWCgJcAAADngIALtwYAIAPHBheFRkHDM+elAA2LJe83JwJAVEeFivX+kwYAAlTHwWYUy7cGCQAUy1RHhYr1/pNyBfATAwACiYEjJmcAlcGBRrcDBQAcQhzBIyh3AFxHhYv1/4UGIyZnABEFEQbjlLb+IypXAEFlEwUFBAjLSEcFiXX9gUYTBQACSMcIS8F1/RVtjQjLNoWCgLcFACADxQUXGckBRSFmtyYCQBMGBgiQyiOIBRaCgAVFgoAAAAAAAAAAAA==
+  instructions: BUWCgDcFACADRSUXBc23JQJAyEUFiXX9EwUAAsjFiEkTZQUCiMmISRNlBQSIychFBYl1/RMGAALQxZBJE3b2/ZDJgoAFRYKANwUAIINGJRe3JQJAicahZpOGBgiUyYVGfRYRRyMJ1RZjduYCNwVnRTeW780TBTUSEwa2msjB0MHI0dDRiMU3BwAgAUWQxSMJ1xaCgJcAAADngKALtwYAIAPHJheFRknDM+elAA2LLe83JwJAVEeFivX+kwYAAsFnVMe3BgkAHMsUy1RHhYr1/hMDAAKT1yUAk3IF8CMmZwCVw4FFtwMFABRCFMEjKHcAVEeFivX+hQUjJmcAEQURBuOU9f5BZRMFBQQjKlcACMtIRwWJdf2BRhMFAAJIxwhLwXX9FW2NCMs2hYKAtwUAIAPFJRcZyQFFIWYTBgYItyYCQJDKI4kFFoKABUWCgAAAAAAAAA==
   load_address: 0x20000020
   pc_init: 0x48
-  pc_uninit: 0x12a
+  pc_uninit: 0x12c
   pc_program_page: 0x9c
   pc_erase_sector: 0x4
   pc_erase_all: 0x0
@@ -1373,10 +1437,10 @@ flash_algorithms:
 - name: ch32-v00x-sys
   description: ch32-v00x-sys
   default: true
-  instructions: BUWCgLcFACCDxVUahc23JQJA0EUFinX+EwYAAtDFNwYCAJDJyMkTBQYEiMnIRQWJdf0TBgAC0MWQSYF2/RZ1jpDJgoAFRYKAt5XvzTcFACATBUUag0cVAJOFtZo3B2dFEwc3ErcmAkCJz7cHACCDx0camNaM1roH3MahZ5OHBwicyoVCfRaRR6MAVQBjc/YC0EbYwszC2NLM0pjWjNaRZczGRgZ9giMAxQCjAFUAAUWCgJcAAADngOAMtwYAIIPGVhqlzrcmAkDYRgWLdf8TBwAC2MZBZ5jKNwcJAJjK2EYFi3X/k3IF8BMDAAKJgSOmZgCVwQFHtwMFABxCHMEjqHYA3EaFi/X/BQcjpmYAEQURBuMUt/4jqlYAQWUTBQUEiMrIRgWJdf2TBQACzMaMSkF2fRbxjYzKgoAFRYKAtwUAIJOFRRoDxRUADckBRQPGBQC3BmdFNycCQJOGNhIU17eW782ThraaFNc6BlDHIWYTBgYIEMujgAUAgoAFRYKAAAAAAAAAAAA=
+  instructions: BUWCgLcFACCDxXUahc23JQJA0EUFinX+EwYAAtDFNwYCAJDJEwYGBMjJkMnIRQWJdf0TBgAC0MWQSYF2/RZ1jpDJgoAFRYKANwMAIBMDYxoDRRMAN5fvzRMHt5q3B2dFk4c3ErcmAkAJzTcFACADRWUanNaY1qFiOgWThQIIyMaMyoVCfRYRRaMAUwBjc6YCAUXMRtzC2MLc0tjSnNaY1hFmxgXQxv2BIwCzAKMAUwCCgJcAAADngAANtwYAIIPGdhqtzrcmAkDYRgWLdf8TBwACwWfYxjcHCQCcypjK2EYFi3X/EwMAApPXJQCTcgXwI6ZmAJXDgUW3AwUAGEIYwSOodgDYRgWLdf+FBSOmZgARBREG45T1/kFlEwUFBCOqVgCIyshGBYl1/ZMFAALMxoxKQXZ9FvGNjMqCgAVFgoC3BQAgk4VlGgPFFQANyQFFA8YFALcGZ0U3JwJAt5fvzZOGNhKTh7eaFNcc1zoGoWZQxxOGBggQy6OABQCCgAVFgoAAAAAAAAA=
   load_address: 0x20000020
   pc_init: 0x48
-  pc_uninit: 0x13e
+  pc_uninit: 0x140
   pc_program_page: 0xba
   pc_erase_sector: 0x4
   data_section_offset: 0x188
@@ -1394,10 +1458,10 @@ flash_algorithms:
 - name: ch32-v00x-usr
   description: ch32-v00x-usr
   default: true
-  instructions: NwUAIANFxRodybclAkDIRQWJdf0TBQACyMWISRNlRQCIyYhJE2UFBIjJyEUFiXX9EwYAAtDFkEltmpDJgoAFRYKAtwUAIIPFxRqdzbclAkDQRQWKdf43BgAIUY0TBgAC0MU3BgIAkMkTBgYEyMmQychFBYl1/RMGAALQxZBJgXb9FnWOkMmCgAVFgoC3BgAgg8XGGjclAkCJxaFlk4UFCAzJhUV9FhFHI4a2GmN05gI3BmdFt5bvzRMGNhKThraaUMFUwVDRNwYAIFTRIwa2GgFFgoCXAAAA54BAC7cGACCDxsYavc63JgJA2EYFi3X/EwcAAtjGQWeYyjcHCQCYythGBYt1/7cHAAgTAwACiYHJj5PyB/AjpmYAlcEBRbcDBQAYQpjDI6h2ANhGBYt1/wUFI6ZmAJEHEQbjFLX+I6pWAEFlEwUFBIjKyEYFiXX9kwUAAszGjEpBdn0W8Y2MyoKABUWCgLcFACADxcUaGckBRSFmtyYCQBMGBgiQyiOGBRqCgAVFgoAAAAAAAAAAAA==
+  instructions: NwUAIANF5RodybclAkDIRQWJdf0TBQACyMWISRNlRQCIyYhJE2UFBIjJyEUFiXX9EwYAAtDFkEltmpDJgoAFRYKAtwUAIIPF5RqdzbclAkDQRQWKdf43BgAIUY0TBgAC0MU3BgIAkMkTBgYEyMmQychFBYl1/RMGAALQxZBJgXb9FnWOkMmCgAVFgoA3BQAgg0blGrclAkCJxqFmk4YGCJTJhUZ9FhFHIwfVGmN05gI3BWdFN5bvzRMFNRITBraayMHQwcjRNwcAIAFF0NEjB9cagoCXAAAA54BgC7cGACCDxuYawcK3JgJA2EYFi3X/EwcAAsFn2MY3BwkAnMqYythGBYt1/zcHAAhZjRMDAAKT1yUAk3IF8COmZgCVw4FFtwMFABhCGMEjqHYA2EYFi3X/hQUjpmYAEQURBuOU9f5BZRMFBQQjqlYAiMrIRgWJdf2TBQACzMaMSkF2fRbxjYzKgoAFRYKAtwUAIAPF5RoZyQFFIWYTBgYItyYCQJDKI4cFGoKABUWCgAAAAAAAAA==
   load_address: 0x20000020
   pc_init: 0x8c
-  pc_uninit: 0x166
+  pc_uninit: 0x168
   pc_program_page: 0xdc
   pc_erase_sector: 0x42
   pc_erase_all: 0x0
@@ -1416,10 +1480,10 @@ flash_algorithms:
 - name: ch32-v00x-usr-legacy
   description: ch32-v00x-usr-legacy
   default: true
-  instructions: NwUAIANFxRodybclAkDIRQWJdf0TBQACyMWISRNlRQCIyYhJE2UFBIjJyEUFiXX9EwYAAtDFkEltmpDJgoAFRYKAtwUAIIPFxRqdzbclAkDQRQWKdf43BgAIUY0TBgAC0MU3BgIAkMkTBgYEyMmQychFBYl1/RMGAALQxZBJgXb9FnWOkMmCgAVFgoC3BgAgg8XGGjclAkCJxaFlk4UFCAzJhUV9FhFHI4a2GmN05gI3BmdFt5bvzRMGNhKThraaUMFUwVDRNwYAIFTRIwa2GgFFgoCXAAAA54BAC7cGACCDxsYavc63JgJA2EYFi3X/EwcAAtjGQWeYyjcHCQCYythGBYt1/7cHAAgTAwACiYHJj5PyB/AjpmYAlcEBRbcDBQAYQpjDI6h2ANhGBYt1/wUFI6ZmAJEHEQbjFLX+I6pWAEFlEwUFBIjKyEYFiXX9kwUAAszGjEpBdn0W8Y2MyoKABUWCgLcFACADxcUaGckBRSFmtyYCQBMGBgiQyiOGBRqCgAVFgoAAAAAAAAAAAA==
+  instructions: NwUAIANF5RodybclAkDIRQWJdf0TBQACyMWISRNlRQCIyYhJE2UFBIjJyEUFiXX9EwYAAtDFkEltmpDJgoAFRYKAtwUAIIPF5RqdzbclAkDQRQWKdf43BgAIUY0TBgAC0MU3BgIAkMkTBgYEyMmQychFBYl1/RMGAALQxZBJgXb9FnWOkMmCgAVFgoA3BQAgg0blGrclAkCJxqFmk4YGCJTJhUZ9FhFHIwfVGmN05gI3BWdFN5bvzRMFNRITBraayMHQwcjRNwcAIAFF0NEjB9cagoCXAAAA54BgC7cGACCDxuYawcK3JgJA2EYFi3X/EwcAAsFn2MY3BwkAnMqYythGBYt1/zcHAAhZjRMDAAKT1yUAk3IF8COmZgCVw4FFtwMFABhCGMEjqHYA2EYFi3X/hQUjpmYAEQURBuOU9f5BZRMFBQQjqlYAiMrIRgWJdf2TBQACzMaMSkF2fRbxjYzKgoAFRYKAtwUAIAPF5RoZyQFFIWYTBgYItyYCQJDKI4cFGoKABUWCgAAAAAAAAA==
   load_address: 0x20000020
   pc_init: 0x8c
-  pc_uninit: 0x166
+  pc_uninit: 0x168
   pc_program_page: 0xdc
   pc_erase_sector: 0x42
   pc_erase_all: 0x0
