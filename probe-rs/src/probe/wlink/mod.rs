@@ -109,12 +109,16 @@ pub enum RiscvChip {
     CH32L103 = 0x0E, // 14
     /// CH641 Qingke-V2A series, USB-PD, fallback as CH32V003
     CH641 = 0x49,
+    /// CH585/CH584 Qingke-V3C series, BLE 5.4
+    CH585 = 0x4B,
     /// CH32V00X Qingke-V2C series (V002/V004/V005/V006/V007)
     CH32V00X = 0x4e,
     /// CH32V317 Qingke-V4F gigabit Ethernet series
     CH32V317 = 0x86,
     /// CH570/CH572 Qingke-V3C series
     CH570 = 0x8B,
+    /// CH32V407/CH32V467 Qingke-V4F series
+    CH32V4X7 = 0xA6,
     /// CH32H4 Qingke-V4F high-performance series (H415/H416/H417)
     CH32H4 = 0xC6,
 }
@@ -136,15 +140,19 @@ impl RiscvChip {
             0x0D => Some(RiscvChip::CH32X035),
             0x0E => Some(RiscvChip::CH32L103),
             0x49 => Some(RiscvChip::CH641),
+            0x4B => Some(RiscvChip::CH585),
             0x4E => Some(RiscvChip::CH32V00X),
             0x86 => Some(RiscvChip::CH32V317),
             0x8B => Some(RiscvChip::CH570),
+            0xA6 => Some(RiscvChip::CH32V4X7),
             0xC6 => Some(RiscvChip::CH32H4),
             _ => None,
         }
     }
 
     fn support_flash_protect(&self) -> bool {
+        // This also opts into automatic unprotect on attach. Keep V4x7 out
+        // until its flash/protection workflow is supported and validated.
         matches!(
             self,
             RiscvChip::CH32V103
@@ -363,6 +371,14 @@ impl DebugProbe for WchLink {
         if self.chip_family.support_flash_protect() {
             self.device.send_command(commands::CheckFlashProtection)?;
             self.device.send_command(commands::UnprotectFlash)?;
+        }
+
+        // wlink sends `81 0d 01 04` for the CH56X family right after attach.
+        // Without it, accesses to the flash window fail with an abstract
+        // command exception and no flashing is possible.
+        if self.chip_family == RiscvChip::CH56X {
+            let resp = self.device.send_command(commands::EnableCh56xFlash)?;
+            tracing::debug!("CH56X flash setup (0x0d/0x04) response: {resp:02x?}");
         }
 
         Ok(())
